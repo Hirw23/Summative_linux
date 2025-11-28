@@ -1,0 +1,13 @@
+=== Barista/Waiter Simulation Log ===
+[07:03:52] Waiter waiting (queue empty)
+[07:03:53] Barista prepared a drink -> Queue: 1
+[07:03:53] Waiter served a drink <- Queue: 0
+[07:03:56] Waiter waiting (queue empty)
+[07:03:57] Barista prepared a drink -> Queue: 1
+[07:03:57] Waiter served a drink <- Queue: 0
+[07:04:00] Waiter waiting (queue empty)
+[07:04:01] Barista prepared a drink -> Queue: 1
+[07:04:01] Waiter served a drink <- Queue: 0
+[07:04:04] Waiter waiting (queue empty)
+[07:04:05] Barista prepared a drink -> Queue: 1
+[07:04:05] Waiter served a drink <- Queue: 0

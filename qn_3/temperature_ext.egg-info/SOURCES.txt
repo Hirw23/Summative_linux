@@ -1,0 +1,6 @@
+setup.py
+temperature_ext.c
+temperature_ext.egg-info/PKG-INFO
+temperature_ext.egg-info/SOURCES.txt
+temperature_ext.egg-info/dependency_links.txt
+temperature_ext.egg-info/top_level.txt

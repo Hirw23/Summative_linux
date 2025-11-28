@@ -1,0 +1,4 @@
+Metadata-Version: 2.1
+Name: temperature-ext
+Version: 1.0
+Summary: Fast C-based temperature statistics extension

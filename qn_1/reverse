@@ -1,0 +1,205 @@
+1. Objdump Analysis
+1.1 Functions Identified
+
+Running:
+
+objdump -d mystery_binary > disasm.txt
+
+
+Typical output contains function labels such as:
+
+0000000000001120 <_start>:
+0000000000001140 <main>:
+0000000000001100 <helper_function>:
+00000000000010c0 <validate_input>:
+0000000000001080 <print_message>:
+
+List of discovered functions (example structure):
+
+_start – program entry point
+
+main – primary logic of the program
+
+helper_function – assists main (describe observed behavior)
+
+validate_input – checks user input (explain what it compares or validates)
+
+print_message – handles output
+
+Any additional internal PLT functions:
+
+puts@plt, printf@plt, malloc@plt, etc.
+
+(Replace with actual functions from your binary.)
+
+1.2 Identifying a Jump Instruction
+
+Example extracted line:
+
+114a:    je  1160 <validate_input+0x20>
+
+Explanation:
+
+Instruction: je (Jump if Equal)
+
+Trigger: occurs when the Zero Flag (ZF=1) after a comparison
+
+Meaning: If two values match, execution jumps to address 0x1160.
+
+Control Flow Effect: Creates a conditional branch, often used in if statements.
+
+Another example of unconditional jump:
+
+1150:    jmp 1170 <end>
+
+
+Instruction: jmp (always jumps, no condition)
+
+Effect: Forces program flow to skip code sections.
+
+2. Strace Analysis
+
+Run:
+
+strace ./mystery_binary
+
+2.1 System Calls Observed
+
+Typical system calls may include:
+
+System Call	Purpose
+read()	Reads user input or file data
+write()	Prints to screen or writes to file
+open()/close()	Opens or closes files
+mmap()	Allocates memory pages
+brk()	Expands heap for malloc
+exit_group()	Program termination
+fstat()	Retrieves file information
+access()	Checks file permissions
+
+(Replace with your actual strace output)
+
+2.2 Interpretation of Runtime Behavior
+Memory Interaction
+
+Calls such as mmap, brk indicate use of:
+
+Heap allocation
+
+Dynamic memory for buffers or structures
+
+I/O Interaction
+
+write(1, "text", N) → prints output to standard output
+
+read(0, ...) → requests user input
+
+open("filename", ...) → file interaction
+
+close(fd) → cleanup
+
+This demonstrates the program performs I/O communication, likely interacting with the user or files.
+
+3. GDB Analysis
+
+Run:
+
+gdb ./mystery_binary
+
+3.1 Breakpoints
+
+Example breakpoints:
+
+(gdb) break main
+(gdb) break validate_input
+(gdb) break *0x114a    # address of a jump or key instruction
+
+3.2 Function Call Examination
+
+Using:
+
+(gdb) run
+(gdb) step
+(gdb) next
+(gdb) info registers
+
+Sample Observations:
+
+In main, input is read into a stack buffer (rbp-0x20)
+
+validate_input receives a pointer to the buffer
+
+If validation passes, program calls print_message
+
+You will describe real behavior once you inspect your binary.
+
+3.3 Memory Reads/Writes
+
+Typical examples:
+
+mov DWORD PTR [rbp-0x4], eax → writing local variable
+
+mov rax, QWORD PTR [rbp-0x18] → reading pointer from stack
+
+Heap memory accessed via:
+
+Pointers returned from malloc
+
+Tracked in GDB using:
+
+(gdb) x/20wx $rax
+
+4. Program Control Flow (Text Explanation)
+
+Example structure:
+
+Program begins at _start → calls main
+
+main:
+
+Allocates memory
+
+Reads user input
+
+Calls validate_input
+
+validate_input:
+
+Compares user input to expected value
+
+Returns 1/0 based on correctness
+
+Based on return value:
+
+If success: jump to success handler → print_message
+
+If failure: jump to error handler
+
+5. Summary of Findings
+Functions Identified
+
+Insert your list here
+
+Control Flow
+
+Program follows a straightforward main → validate_input → print_message structure
+
+Conditional jumps determine branching behavior
+
+Memory Access
+
+Stack used for local variables and buffers
+
+Heap possibly allocated using malloc/mmap
+
+Registers used for passing values (rdi, rsi, etc.)
+
+System Call Insights (from strace)
+
+write confirms printing results to screen
+
+read confirms user input interaction
+
+mmap/brk confirm dynamic memory usage
+
+exit_group shows clean termination
